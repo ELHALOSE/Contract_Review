@@ -1,0 +1,113 @@
+from sqlalchemy.orm import Session
+from auth.schemas import UserCreate, UserResponse, UserLogin
+from auth.repository import UserRepository
+from auth.security import hash_password, create_access_token, verify_password
+from fastapi import HTTPException, status
+from fastapi import Depends
+from fastapi.security import OAuth2PasswordBearer
+from auth.security import verify_access_token
+from db.database import get_db
+from auth.security import oauth2_scheme 
+
+
+
+
+
+class AuthService:
+    #1.(Dependency Injection) Object of UserRepository
+    def __init__(self):
+        self.repository = UserRepository()
+
+    def register(self,db: Session, user: UserCreate):
+        #1.(Validation)
+        existing_user = self.repository.get_by_email(db, user.email)
+
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Email already registered"
+            )
+        
+        existing_username = self.repository.get_by_username(db, user.username)
+        if existing_username:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Username already taken"
+            )   
+
+        #2.(Hashing)
+        hashed_password = hash_password(user.password)
+
+        #3.(Create User)
+        new_user = self.repository.create_user(db, user.username, user.email, hashed_password)
+
+        #4.(Generate Token)
+        token = create_access_token(data={"sub": new_user.id, "email": new_user.email})
+
+        return {
+            "user": UserResponse.model_validate(new_user),
+            "access_token": token,
+            "token_type": "bearer"
+        }
+
+
+
+    def login(self, db: Session, user: UserLogin):
+
+        # 1. ابحث عن اليوزر
+        db_user = self.repository.get_by_email(db, user.email)
+
+        if not db_user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid email or password"
+            )
+
+        # 2. تأكد من الباسورد
+        if not verify_password(
+            user.password,
+            db_user.hashed_password
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid email or password"
+            )
+
+        # 3. اعمل Token
+        token = create_access_token(
+            data={
+                "sub": str(db_user.id),
+                "email": db_user.email
+            }
+        )
+
+        return {
+            "user": UserResponse.model_validate(db_user),
+            "access_token": token,
+            "token_type": "bearer"
+        }
+    
+
+    oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
+
+    def get_current_user(self,db: Session = Depends(get_db),token: str = Depends(oauth2_scheme),):
+        payload = verify_access_token(token)
+
+        if payload is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or expired token",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
+
+        user_id = int(payload["sub"])
+
+        user = self.repository.get_by_id(db, user_id)
+
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found",
+            )
+
+        return user

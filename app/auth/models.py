@@ -1,0 +1,29 @@
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from datetime import datetime 
+from sqlalchemy import String, func
+from .Base import Base
+from uuid import UUID
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    # Primary key
+    id:Mapped[int]  = mapped_column(primary_key=True,autoincrement=True)
+
+    # Core Credentials
+    username:Mapped[str] = mapped_column(String(20), unique=True, nullable=False)
+    email:Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
+    hashed_password:Mapped[str] = mapped_column(String(255), nullable=False)
+
+    # Status Flags
+    is_active:Mapped[bool] = mapped_column(default=True)
+
+    # Timestamps
+    created_at:Mapped[datetime] = mapped_column(server_default=func.now())
+    updated_at:Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
+
+    # String representation for debugging
+    def __repr__(self) -> str:
+        return f"<User username={self.username!r} email={self.email!r}>"
+    

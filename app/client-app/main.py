@@ -26,6 +26,9 @@ import uuid
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from auth.router import router
+
+
 from dotenv import load_dotenv
 from temporalio.client import Client
 from temporalio.client import WorkflowExecutionStatus as WES
@@ -163,3 +166,5 @@ async def start_contract_review(request:StartReviewRequest):
         task_queue=TEMPORAL_TASK_QUEUE,
     )
     return {"workflow_id": workflow_id}
+
+app.include_router(router)
