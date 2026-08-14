@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from auth.schemas import UserCreate, UserResponse, UserLogin
+from auth.schemas import UserCreate, UserResponse, UserLogin, UpdateUser
 from auth.repository import UserRepository
 from auth.security import hash_password, create_access_token, verify_password
 from fastapi import HTTPException, status
@@ -111,3 +111,35 @@ class AuthService:
             )
 
         return user
+
+    def get_all_users(self, db: Session):
+        return self.repository.get_all_user(db)
+
+
+    def get_user_by_id(self, db: Session, user_id: int):
+        user =  self.repository.get_by_id(db, user_id)
+        if not user:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found",
+            )
+        return user
+
+    def update_user(self, db: Session, user_id: int, updated_user: UpdateUser):
+
+        user_update = self.repository.update_user(db, user_id, updated_user)
+
+        if not user_update:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="User not found",
+            )
+        return user_update
+
+
+    def delete_users(self, db: Session, user_id: int):
+        deleted_user = self.repository.delete_user(db, user_id)
+
+        return {
+            "message": "User deleted successfully"
+        }

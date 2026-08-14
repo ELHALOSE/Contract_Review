@@ -1,5 +1,8 @@
 from sqlalchemy.orm import Session
 from auth.models import User
+from sqlalchemy import update
+from auth.schemas import UpdateUser
+from auth.security import hash_password
 
 class UserRepository:
 
@@ -24,10 +27,37 @@ class UserRepository:
         db.refresh(db_user)
 
         return db_user
+    
+    def get_all_user(self, db: Session):
+        return db.query(User).all()
 
 
-    def update_user(self, db: Session, user: User):
-        pass
+    def update_user(self, db: Session, user_id: int, updated_user: UpdateUser):
+        db_user = db.query(User).filter(User.id == user_id).first()
+        if not db_user:
+            return {
+                "message": "User not found"
+            }
 
-    def delete_user(self, db: Session, user: User):
-        pass
+        db_user.username = updated_user.username
+        db_user.email = updated_user.email
+        db_user.hashed_password = hash_password(updated_user.password)
+        db_user.role = updated_user.role
+        db_user.is_active = updated_user.is_active
+
+        db.commit()
+        db.refresh(db_user)
+
+        return db_user
+
+    def delete_user(self, db: Session, user_id: int):
+        db_user = db.query(User).filter(User.id == user_id).first()
+        if not db_user:
+            return {
+                "message": "User not found"
+            }
+
+        db.delete(db_user)
+        db.commit()
+
+        return db_user

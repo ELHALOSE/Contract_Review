@@ -19,6 +19,7 @@ class UserLogin(BaseModel):
 class UserResponse(UserBase):
     id: int
     is_active: bool
+    role: str
     created_at: datetime
     updated_at: datetime
 
@@ -30,6 +31,9 @@ class Token(BaseModel):
     access_token: str
     token_type: str
 
-# class TokenData(BaseModel):
-#     email: str | None = None
-#     user_id: int | None = None
+class UpdateUser(BaseModel):
+    username: str = Field(..., min_length=3, max_length=20)
+    email: EmailStr
+    password: str = Field(..., min_length=8)
+    role: str
+    is_active: bool

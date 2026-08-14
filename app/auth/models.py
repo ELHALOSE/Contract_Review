@@ -19,6 +19,9 @@ class User(Base):
     # Status Flags
     is_active:Mapped[bool] = mapped_column(default=True)
 
+    #Roles
+    role:Mapped[str] = mapped_column(String(255), default="user") 
+
     # Timestamps
     created_at:Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at:Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
