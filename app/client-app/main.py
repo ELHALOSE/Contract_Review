@@ -26,7 +26,7 @@ import uuid
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
-from auth.router import router
+from auth.router import router, contract
 
 
 from dotenv import load_dotenv
@@ -168,3 +168,4 @@ async def start_contract_review(request:StartReviewRequest):
     return {"workflow_id": workflow_id}
 
 app.include_router(router)
+app.include_router(contract)

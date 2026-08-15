@@ -37,3 +37,21 @@ class UpdateUser(BaseModel):
     password: str = Field(..., min_length=8)
     role: str
     is_active: bool
+
+
+class ContractCreate(BaseModel):
+    s3_path: str
+    contract_name: str
+
+
+class ContractResponse(BaseModel):
+    id: int
+    user_id: int
+    contract_name: str
+    s3_path: str
+    created_at: datetime
+    updated_at: datetime
+
+    model_config = {
+        "from_attributes": True
+    }

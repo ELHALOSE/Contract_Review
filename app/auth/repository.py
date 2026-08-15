@@ -1,6 +1,5 @@
 from sqlalchemy.orm import Session
-from auth.models import User
-from sqlalchemy import update
+from auth.models import User, Contract
 from auth.schemas import UpdateUser
 from auth.security import hash_password
 
@@ -53,11 +52,30 @@ class UserRepository:
     def delete_user(self, db: Session, user_id: int):
         db_user = db.query(User).filter(User.id == user_id).first()
         if not db_user:
-            return {
-                "message": "User not found"
-            }
+            return None
 
         db.delete(db_user)
         db.commit()
 
         return db_user
+
+
+class ContractRepository:
+
+    def create_contract(self, db: Session, user_id: int, s3_path: str, contract_name: str):
+        db_contract = Contract(
+            user_id=user_id,
+            s3_path=s3_path,
+            contract_name=contract_name,
+            
+        )
+        db.add(db_contract)
+        db.commit()
+        db.refresh(db_contract)
+        return db_contract
+
+    def get_my_contracts(self, db: Session, user_id: int):
+        return db.query(Contract).filter(Contract.user_id == user_id).all()
+
+    def get_contract_by_user_id(self, db: Session, contract_id: int):
+        return db.query(Contract).filter(Contract.id == contract_id).first()

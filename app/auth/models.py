@@ -1,6 +1,6 @@
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from datetime import datetime 
-from sqlalchemy import String, func
+from sqlalchemy import String, func, ForeignKey
 from .Base import Base
 from uuid import UUID
 
@@ -30,3 +30,19 @@ class User(Base):
     def __repr__(self) -> str:
         return f"<User username={self.username!r} email={self.email!r}>"
     
+
+
+class Contract(Base):
+    __tablename__ = "contracts"
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"),nullable=False)
+
+    contract_name: Mapped[str] = mapped_column(String(100), nullable=False)
+
+    s3_path: Mapped[str] = mapped_column(String(255), nullable=False)
+
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+    def __repr__(self) -> str:
+        return f"<Contract contract_name={self.contract_name!r} user_id={self.user_id!r}>"
