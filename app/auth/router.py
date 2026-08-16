@@ -109,5 +109,21 @@ def get_contracts_by_user_id(db: Session = Depends(get_db), current_user = Depen
 #Get contract by ID (only Admin)
 @contract.get("/{contract_id}")
 def get_contract_by_id(contract_id: int, db: Session = Depends(get_db), current_user = Depends(require_role("admin"))):
-    contract = contract_Service.get_contract_by_user_id(db, contract_id)
+    contract = contract_Service.get_contract_by_id(db, contract_id)
     return contract
+
+@contract.post("/{contract_id}/review")
+async def review_contract(contract_id: int, db: Session = Depends(get_db),current_user = Depends(require_role("admin", "user"))):
+    return await contract_Service.review_contract(
+        db,
+        contract_id,
+        current_user
+    )
+
+@contract.get("/{contract_id}/review")
+async def get_contract_review_result(contract_id: int, db: Session = Depends(get_db), current_user = Depends(require_role("admin", "user"))):
+    return await contract_Service.get_contract_review_result(
+        db,
+        contract_id,
+        current_user
+    )

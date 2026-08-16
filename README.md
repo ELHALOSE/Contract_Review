@@ -30,7 +30,6 @@ An AI-powered contract review system that leverages **Temporal Workflows**, **Fa
 
 ## Project Structure
 
-## Project Structure
  
 ```text
 .

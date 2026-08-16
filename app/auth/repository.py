@@ -77,5 +77,39 @@ class ContractRepository:
     def get_my_contracts(self, db: Session, user_id: int):
         return db.query(Contract).filter(Contract.user_id == user_id).all()
 
-    def get_contract_by_user_id(self, db: Session, contract_id: int):
+    def get_contract_by_id(self, db: Session, contract_id: int):
         return db.query(Contract).filter(Contract.id == contract_id).first()
+
+    def update_workflow_id(self, db: Session, contract_id: int, workflow_id: str):
+        db_contract = self.get_contract_by_id(db, contract_id)
+        if not db_contract:
+            return None
+
+        db_contract.workflow_id = workflow_id
+        db.commit()
+        db.refresh(db_contract)
+
+        return db_contract
+
+    def update_review_status(self, db: Session, contract_id: int, review_status: str):
+        db_contract = self.get_contract_by_id(db, contract_id)
+        if not db_contract:
+            return None
+
+        db_contract.review_status = review_status
+        db.commit()
+        db.refresh(db_contract)
+
+        return db_contract
+
+
+    def update_review_result(self, db: Session, contract_id: int, review_result: str):
+        contract = self.get_contract_by_id(db, contract_id)
+        if not contract:
+            return None
+        contract.review_result = review_result
+
+        db.commit()
+        db.refresh(contract)
+
+        return contract

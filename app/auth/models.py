@@ -3,6 +3,7 @@ from datetime import datetime
 from sqlalchemy import String, func, ForeignKey
 from .Base import Base
 from uuid import UUID
+from sqlalchemy.dialects.postgresql import JSON
 
 
 class User(Base):
@@ -41,6 +42,22 @@ class Contract(Base):
     contract_name: Mapped[str] = mapped_column(String(100), nullable=False)
 
     s3_path: Mapped[str] = mapped_column(String(255), nullable=False)
+    
+    workflow_id: Mapped[str | None] = mapped_column(
+        String(255),
+        nullable=True
+    )
+
+    review_status: Mapped[str] = mapped_column(
+        String(50),
+        default="pending",
+        nullable=False
+    )
+
+    review_result = mapped_column(
+        JSON,
+        nullable=True
+    )
 
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
